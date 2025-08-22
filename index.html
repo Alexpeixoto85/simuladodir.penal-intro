@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz de Princípios do Direito Penal</title>
+    <style>
+        :root {
+            --primary-color: #1a3a5f;
+            --secondary-color: #8b0000;
+            --accent-color: #d4af37;
+            --light-color: #f5f5f5;
+            --dark-color: #222;
+            --correct-color: #4CAF50;
+            --incorrect-color: #F44336;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Georgia', serif;
+        }
+        
+        body {
+            background-color: var(--light-color);
+            color: var(--dark-color);
+            line-height: 1.6;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect fill-opacity="0.05" fill="%231a3a5f" x="0" y="0" width="100" height="100"/><path fill-opacity="0.1" fill="%23d4af37" d="M30,30 L70,30 L70,70 L30,70 Z"/></svg>');
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-bottom: 5px solid var(--accent-color);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            border-radius: 0 0 8px 8px;
+            margin-bottom: 30px;
+        }
+        
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .scale-icon {
+            font-size: 2.5rem;
+            color: var(--accent-color);
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin: 0;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+        }
+        
+        .subtitle {
+            font-style: italic;
+            margin-top: 8px;
+            font-size: 1.1rem;
+        }
+        
+        .intro {
+            background-color: white;
+            padding: 25px;
+            margin: 20px 0;
+            border-left: 5px solid var(--secondary-color);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            border-radius: 4px;
+            font-size: 1.1rem;
+            line-height: 1.7;
+        }
+        
+        .quiz-container {
+            background-color: white;
+            padding: 25px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+        
+        .question {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px dashed #ddd;
+        }
+        
+        .question-number {
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 12px;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .question-number::before {
+            content: "⚖️";
+            font-size: 1.2rem;
+        }
+        
+        .question-text {
+            margin-bottom: 18px;
+            font-weight: bold;
+            font-size: 1.15rem;
+            color: #333;
+            line-height: 1.5;
+        }
+        
+        .options label {
+            display: block;
+            padding: 12px 18px;
+            margin-bottom: 12px;
+            background-color: #f9f9f9;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1.05rem;
+        }
+        
+        .options label:hover {
+            background-color: #e9e9e9;
+            transform: translateY(-2px);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .options input[type="radio"] {
+            margin-right: 12px;
+            transform: scale(1.2);
+        }
+        
+        #result-btn {
+            display: none;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            margin: 30px auto;
+            width: 100%;
+            max-width: 300px;
+            transition: all 0.3s;
+            border-radius: 6px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        
+        #result-btn:hover {
+            background-color: #0f2942;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.25);
+        }
+        
+        .result-container {
+            display: none;
+            background-color: white;
+            padding: 30px;
+            margin-top: 20px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            text-align: center;
+            border-radius: 4px;
+            border-top: 5px solid var(--accent-color);
+        }
+        
+        .score {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 25px;
+            padding: 15px;
+            border-bottom: 2px solid var(--accent-color);
+        }
+        
+        .feedback {
+            margin-top: 25px;
+            text-align: left;
+        }
+        
+        .feedback h3 {
+            color: var(--secondary-color);
+            margin-bottom: 15px;
+            font-size: 1.4rem;
+            border-bottom: 2px solid var(--secondary-color);
+            padding-bottom: 8px;
+        }
+        
+        .feedback-list {
+            list-style-type: none;
+        }
+        
+        .feedback-item {
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 4px solid var(--accent-color);
+            background-color: #f9f9f9;
+            border-radius: 0 6px 6px 0;
+        }
+        
+        .feedback-item.correct {
+            border-left-color: var(--correct-color);
+        }
+        
+        .feedback-item.incorrect {
+            border-left-color: var(--incorrect-color);
+        }
+        
+        footer {
+            text-align: center;
+            padding: 25px;
+            background-color: var(--primary-color);
+            color: white;
+            margin-top: 30px;
+            border-radius: 8px 8px 0 0;
+            box-shadow: 0 -4px 8px rgba(0,0,0,0.1);
+        }
+        
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 1.7rem;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .question {
+                margin-bottom: 25px;
+            }
+            
+            .question-text {
+                font-size: 1.1rem;
+            }
+            
+            .options label {
+                padding: 10px 15px;
+                font-size: 1rem;
+            }
+            
+            .intro, .quiz-container, .result-container {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <div class="scale-icon">⚖️</div>
+            <div>
+                <h1>Quiz de Princípios do Direito Penal</h1>
+                <div class="subtitle">Teste seus conhecimentos sobre os fundamentos do Direito Penal</div>
+            </div>
+        </div>
+    </header>
+    
+    <div class="container">
+        <div class="intro">
+            <p>Este quiz aborda os princípios básicos do Direito Penal, incluindo sua evolução histórica, limites de intervenção, princípios de aplicação da lei penal e princípios materiais. Responda todas as 20 questões e verifique seu desempenho ao final.</p>
+        </div>
+        
+        <div class="quiz-container">
+            <form id="quiz-form">
+                <!-- As questões serão inseridas aqui pelo JavaScript -->
+            </form>
+            
+            <button id="result-btn">Ver Resultado</button>
+        </div>
+        
+        <div class="result-container" id="result-container">
+            <!-- O resultado será inserido aqui pelo JavaScript -->
+        </div>
+    </div>
+    
+    <footer>
+        <p>© 2023 Quiz de Direito Penal - Baseado nos Princípios Básicos do Direito Penal</p>
+    </footer>
+
+    <script>
+        // Questões do quiz baseadas no conteúdo fornecido
+        const questions = [
+            {
+                question: "Qual princípio surge como reação ao Estado Absolutista, impondo que não há crime nem pena sem lei anterior que o defina?",
+                options: [
+                    "Princípio da Intervenção Mínima",
+                    "Princípio da Legalidade",
+                    "Princípio da Territorialidade",
+                    "Princípio da Inércia da Jurisdição"
+                ],
+                answer: 1,
+                explanation: "O Princípio da Legalidade (nullum crimen, nulla poena sine lege) surge como limite ao poder punitivo estatal, exigindo lei anterior que defina o crime e a pena."
+            },
+            {
+                question: "Qual princípio determina que o Direito Penal só deve intervir nos casos mais graves de ataques a bens jurídicos importantes?",
+                options: [
+                    "Princípio da Legalidade",
+                    "Princípio da Intervenção Mínima",
+                    "Princípio da Proporcionalidade",
+                    "Princípio da Humanidade"
+                ],
+                answer: 1,
+                explanation: "O Princípio da Intervenção Mínima (ou Ultima Ratio) estabelece que o Direito Penal deve ser a última opção, intervindo apenas quando outros ramos do direito se mostrarem insuficientes."
+            },
+            {
+                question: "O que estabelece o princípio da territorialidade da lei penal?",
+                options: [
+                    "A lei penal brasileira aplica-se apenas a crimes cometidos por brasileiros",
+                    "A lei penal brasileira aplica-se a crimes cometidos por estrangeiros no exterior",
+                    "A lei penal brasileira aplica-se a todos que cometem crimes dentro do território nacional",
+                    "A lei penal brasileira aplica-se apenas a crimes cometidos contra o patrimônio público"
+                ],
+                answer: 2,
+                explanation: "O Princípio da Territorialidade estabelece que a lei penal brasileira aplica-se a crimes cometidos no território nacional, independentemente da nacionalidade do autor."
+            },
+            {
+                question: "O que caracteriza o princípio da inércia da jurisdição penal?",
+                options: [
+                    "O Estado pode iniciar processos penais sem necessidade de denúncia",
+                    "O sistema penal depende de uma provocação (como denúncia) para agir",
+                    "Os processos penais devem ser rápidos e eficientes",
+                    "Os juízes podem agir de ofício em qualquer caso"
+                ],
+                answer: 1,
+                explanation: "O Princípio da Inércia da Jurisdição estabelece que o sistema penal é inerte, dependendo de uma provocação (denúncia ou queixa) para iniciar a ação penal."
+            },
+            {
+                question: "Qual princípio está relacionado com a ideia de que o Direito Penal deve ser a 'última ratio'?",
+                options: [
+                    "Princípio da Legalidade",
+                    "Princípio da Intervenção Mínima",
+                    "Princípio da Territorialidade",
+                    "Princípio da Anterioridade"
+                ],
+                answer: 1,
+                explanation: "O Princípio da Intervenção Mínima, também conhecido como Ultima Ratio, estabelece que o Direito Penal deve ser o último recurso, utilizado apenas quando outros mecanismos forem insuficientes."
+            },
+            {
+                question: "Qual princípio estabelece que não se pune pensamento, intenção ou condição pessoal, mas sim uma ação ou omissão concreta?",
+                options: [
+                    "Princípio da Materialidade",
+                    "Princípio da Lesividade",
+                    "Princípio da Proporcionalidade",
+                    "Princípio da Humanidade"
+                ],
+                answer: 0,
+                explanation: "O Princípio da Materialidade (ou Actus Reus) estabelece que não se pune meramente o pensamento ou a intenção, mas sim uma conduta exteriorizada (ação ou omissão)."
+            },
+            {
+                question: "Qual princípio exige que uma conduta só possa ser crime se afetar (lesar ou colocar em perigo) um bem jurídico relevante?",
+                options: [
+                    "Princípio da Materialidade",
+                    "Princípio da Lesividade",
+                    "Princípio da Proporcionalidade",
+                    "Princípio da Legalidade"
+                ],
+                answer: 1,
+                explanation: "O Princípio da Lesividade ou Ofensividade estabelece que só pode ser crime uma conduta que afete (lese ou ponha em perigo) um bem jurídico penalmente relevante."
+            },
+            {
+                question: "Qual princípio estabelece que a pena deve ser proporcional à gravidade do crime e à culpabilidade do agente?",
+                options: [
+                    "Princípio da Legalidade",
+                    "Princípio da Intervenção Mínima",
+                    "Princípio da Proporcionalidade",
+                    "Princípio da Personalidade"
+                ],
+                answer: 2,
+                explanation: "O Princípio da Proporcionalidade exige que a pena seja adequada, necessária e proporcional à gravidade do fato e à culpabilidade do agente."
+            },
+            {
+                question: "Qual princípio veda a aplicação de penas cruéis, desumanas ou degradantes?",
+                options: [
+                    "Princípio da Legalidade",
+                    "Princípio da Humanidade",
+                    "Princípio da Personalidade",
+                    "Princípio da Anterioridade"
+                ],
+                answer: 1,
+                explanation: "O Princípio da Humanidade veda a aplicação de penas que causem sofrimento desnecessário ou que atentem contra a dignidade da pessoa humana."
+            },
+            {
+                question: "Qual é um dos fins da pena relacionado ao Princípio da Humanidade?",
+                options: [
+                    "Vingança social",
+                    "Ressocialização do condenado",
+                    "Isolamento perpétuo",
+                    "Exemplaridade excessiva"
+                ],
+                answer: 1,
+                explanation: "Um dos fins da pena, relacionado ao Princípio da Humanidade, é a ressocialização do condenado, preparando-o para retornar ao convívio social."
+            },
+            {
+                question: "O que significa a expressão 'nullum crimen, nulla poena sine lege'?",
+                options: [
+                    "Não há crime sem vítima",
+                    "Não há crime sem lei anterior que o defina, nem pena sem prévia cominação legal",
+                    "Não há pena sem processo legal",
+                    "Não há crime sem dolo"
+                ],
+                answer: 1,
+                explanation: "A expressão 'nullum crimen, nulla poena sine lege' sintetiza o Princípio da Legalidade, significando que não há crime sem lei anterior que o defina, nem pena sem prévia cominação legal."
+            },
+            {
+                question: "Qual princípio impede que o Direito Penal puna condutas meramente imorais ou inconvenientes?",
+                options: [
+                    "Princípio da Legalidade",
+                    "Princípio da Intervenção Mínima",
+                    "Princípio da Lesividade",
+                    "Princípio da Adequação Social"
+                ],
+                answer: 2,
+                explanation: "O Princípio da Lesividade impede que o Direito Penal puna condutas que não afetem bens jurídicos relevantes, como meras imoralidades ou inconveniências sociais."
+            },
+            {
+                question: "Qual princípio está relacionado com a exigência de que a lei penal seja interpretada estritamente?",
+                options: [
+                    "Princípio da Legalidade",
+                    "Princípio da Intervenção Mínima",
+                    "Princípio da Irretroatividade da Lei Penal",
+                    "Princípio da Anterioridade"
+                ],
+                answer: 0,
+                explanation: "O Princípio da Legalidade exige que a lei penal seja interpretada estritamente, não admitindo analogia in malam partem (que prejudique o réu)."
+            },
+            {
+                question: "O que estabelece o princípio da anterioridade da lei penal?",
+                options: [
+                    "A lei penal deve ser anterior ao fato criminoso",
+                    "A lei penal deve ser posterior ao fato criminoso",
+                    "A lei penal pode retroagir para beneficiar o réu",
+                    "A lei penal pode retroagir para prejudicar o réu"
+                ],
+                answer: 0,
+                explanation: "O Princípio da Anterioridade estabelece que a lei penal deve existir antes da prática do fato criminoso, vedando a retroactividade in pejus (que prejudique o réu)."
+            },
+            {
+                question: "Qual princípio permite que a lei penal retroaja para beneficiar o réu?",
+                options: [
+                    "Princípio da Legalidade",
+                    "Princípio da Irretroatividade da Lei Penal",
+                    "Princípio da Retroatividade Benéfica",
+                    "Princípio da Anterioridade"
+                ],
+                answer: 2,
+                explanation: "O Princípio da Retroatividade Benéfica (ou ultratividade da lei mais benigna) permite que a lei penal retroaja para beneficiar o réu, aplicando-se a fatos anteriores à sua vigência."
+            },
+            {
+                question: "Qual princípio está relacionado com a individualização da pena?",
+                options: [
+                    "Princípio da Legalidade",
+                    "Princípio da Personalidade",
+                    "Princípio da Intranscendência",
+                    "Princípio da Proporcionalidade"
+                ],
+                answer: 1,
+                explanation: "O Princípio da Personalidade estabelece que a pena não pode passar da pessoa do condenado, devendo ser individualizada de acordo com sua culpabilidade e circumstances pessoais."
+            },
+            {
+                question: "O que estabelece o princípio da insignificância ou bagatela?",
+                options: [
+                    "Crimes de menor potencial ofensivo devem ser julgados por juizados especiais",
+                    "Condutas de ínfima lesividade não devem ser punidas pelo Direito Penal",
+                    "Penas de pequena duração podem ser convertidas em restritivas de direitos",
+                    "Processos por crimes leves devem ter rito sumário"
+                ],
+                answer: 1,
+                explanation: "O Princípio da Insignificância ou Bagatela estabelece que condutas de ínfima lesividade não devem ser punidas pelo Direito Penal, que deve reservar-se para fatos relevantes."
+            },
+            {
+                question: "Qual princípio veda a pena de confisco?",
+                options: [
+                    "Princípio da Personalidade",
+                    "Princípio da Intranscendência",
+                    "Princípio da Proporcionalidade",
+                    "Princípio da Legalidade"
+                ],
+                answer: 1,
+                explanation: "O Princípio da Intranscendência veda que a pena passe da pessoa do condenado, impedindo penas que atinjam terceiros ou que configurem confisco generalizado."
+            },
+            {
+                question: "Qual princípio assegura o direito ao amplo defesa e ao contraditório?",
+                options: [
+                    "Princípio do Devido Processo Legal",
+                    "Princípio da Presunção de Inocência",
+                    "Princípio do Juiz Natural",
+                    "Princípio da Legalidade"
+                ],
+                answer: 0,
+                explanation: "O Princípio do Devido Processo Legal assegura o direito à ampla defesa, ao contraditório e a um processo com todas as garantias constitucionais."
+            },
+            {
+                question: "Qual princípio veda tribunais de exceção e assegura que ninguém será processado senão pela autoridade competente?",
+                options: [
+                    "Princípio do Devido Processo Legal",
+                    "Princípio da Presunção de Inocência",
+                    "Princípio do Juiz Natural",
+                    "Princípio da Anterioridade"
+                ],
+                answer: 2,
+                explanation: "O Princípio do Juiz Natural veda tribunais de exceção e assegura que ninguém será processado senão pela autoridade competente, pré-constituída em lei."
+            }
+        ];
+
+        // Variáveis globais
+        const quizForm = document.getElementById('quiz-form');
+        const resultBtn = document.getElementById('result-btn');
+        const resultContainer = document.getElementById('result-container');
+        
+        // Gerar o quiz
+        function generateQuiz() {
+            questions.forEach((q, index) => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'question';
+                questionDiv.id = `question-${index}`;
+                
+                const questionNumber = document.createElement('div');
+                questionNumber.className = 'question-number';
+                questionNumber.textContent = `Questão ${index + 1} de ${questions.length}`;
+                
+                const questionText = document.createElement('div');
+                questionText.className = 'question-text';
+                questionText.textContent = q.question;
+                
+                const optionsDiv = document.createElement('div');
+                optionsDiv.className = 'options';
+                
+                q.options.forEach((option, optIndex) => {
+                    const label = document.createElement('label');
+                    
+                    const input = document.createElement('input');
+                    input.type = 'radio';
+                    input.name = `question-${index}`;
+                    input.value = optIndex;
+                    input.required = true;
+                    input.addEventListener('change', checkAllAnswered);
+                    
+                    label.appendChild(input);
+                    label.appendChild(document.createTextNode(option));
+                    
+                    optionsDiv.appendChild(label);
+                });
+                
+                questionDiv.appendChild(questionNumber);
+                questionDiv.appendChild(questionText);
+                questionDiv.appendChild(optionsDiv);
+                
+                quizForm.appendChild(questionDiv);
+            });
+            
+            // Adicionar evento ao botão de resultado
+            resultBtn.addEventListener('click', calculateScore);
+        }
+        
+        // Verificar se todas as questões foram respondidas
+        function checkAllAnswered() {
+            const allAnswered = questions.every((_, index) => {
+                return document.querySelector(`input[name="question-${index}"]:checked`) !== null;
+            });
+            
+            resultBtn.style.display = allAnswered ? 'block' : 'none';
+        }
+        
+        // Calcular a pontuação
+        function calculateScore() {
+            let score = 0;
+            const userAnswers = [];
+            
+            questions.forEach((q, index) => {
+                const selectedOption = document.querySelector(`input[name="question-${index}"]:checked`);
+                const userAnswer = parseInt(selectedOption.value);
+                
+                userAnswers.push({
+                    question: q.question,
+                    userAnswer: userAnswer,
+                    correctAnswer: q.answer,
+                    explanation: q.explanation,
+                    options: q.options
+                });
+                
+                if (userAnswer === q.answer) {
+                    score++;
+                }
+            });
+            
+            const percentage = (score / questions.length) * 100;
+            
+            let resultHTML = `
+                <div class="score">
+                    Sua pontuação: ${score} de ${questions.length} (${percentage.toFixed(1)}%)
+                </div>
+            `;
+            
+            if (percentage >= 80) {
+                resultHTML += `<p>Excelente! Seu conhecimento sobre os princípios do Direito Penal é bastante sólido.</p>`;
+            } else if (percentage >= 60) {
+                resultHTML += `<p>Bom resultado! Você demonstra bom domínio dos princípios fundamentais, mas pode aprofundar em alguns aspectos.</p>`;
+            } else if (percentage >= 40) {
+                resultHTML += `<p>Resultado regular. Recomenda-se revisar os princípios básicos do Direito Penal, especialmente Legalidade, Intervenção Mínima e Lesividade.</p>`;
+            } else {
+                resultHTML += `<p>É recomendável estudar mais os princípios básicos do Direito Penal. Foque em Legalidade, Intervenção Mínima, Lesividade e Proporcionalidade.</p>`;
+            }
+            
+            resultHTML += `
+                <div class="feedback">
+                    <h3>Revisão das questões:</h3>
+                    <ul class="feedback-list">
+            `;
+            
+            userAnswers.forEach((answer, index) => {
+                const isCorrect = answer.userAnswer === answer.correctAnswer;
+                const itemClass = isCorrect ? 'correct' : 'incorrect';
+                
+                resultHTML += `
+                    <li class="feedback-item ${itemClass}">
+                        <strong>Questão ${index + 1}:</strong> ${answer.question}<br>
+                        <strong>Sua resposta:</strong> ${answer.options[answer.userAnswer]} ${isCorrect ? '✅' : '❌'}<br>
+                        ${!isCorrect ? `<strong>Resposta correta:</strong> ${answer.options[answer.correctAnswer]}<br>` : ''}
+                        <strong>Explicação:</strong> ${answer.explanation}
+                    </li>
+                `;
+            });
+            
+            resultHTML += `
+                    </ul>
+                </div>
+            `;
+            
+            resultContainer.innerHTML = resultHTML;
+            resultContainer.style.display = 'block';
+            
+            // Rolagem suave para o resultado
+            resultContainer.scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // Inicializar o quiz quando a página carregar
+        document.addEventListener('DOMContentLoaded', generateQuiz);
+    </script>
+</body>
+</html>
